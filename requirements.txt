@@ -1,4 +1,6 @@
-openai
-anthropic
-pydantic
-python-dotenv
+# Versiones mínimas: anthropic>=2.22 es necesaria para el modelo claude-opus-5-5
+# y los parámetros `betas` / `fallbacks` que usa AnthropicClient.
+openai>=3.72.0
+anthropic>=2.22.0
+pydantic>=2.14
+python-dotenv>=1.2

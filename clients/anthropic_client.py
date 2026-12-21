@@ -4,6 +4,7 @@ import os
 from collections.abc import AsyncIterator
 
 import anthropic
+import httpx2
 from anthropic import AsyncAnthropic
 
 from clients.base import BaseLLMClient
@@ -31,10 +32,19 @@ class AnthropicClient(BaseLLMClient):
     provider = "anthropic"
     default_model = "claude-opus-5-5"
 
-    def __init__(self, model: str | None = None, max_retries: int = 3, timeout: float = 60.0):
+    def __init__(
+        self,
+        model: str | None = None,
+        max_retries: int = 3,
+        timeout: float = 60.0,
+        http_client: httpx2.AsyncClient | None = None,  # permite inyectar un mock en los tests
+        api_key: str | None = None,
+    ):
         super().__init__(model or os.getenv("ANTHROPIC_MODEL"))
         # max_retries: el SDK reintenta solo (con backoff exponencial) ante 429, 5xx y errores de red.
-        self.client = AsyncAnthropic(max_retries=max_retries, timeout=timeout)
+        self.client = AsyncAnthropic(
+            api_key=api_key, max_retries=max_retries, timeout=timeout, http_client=http_client
+        )
 
     def _params(self, messages: list[ChatMessage], config: ModelConfig) -> dict:
         # Diferencia con OpenAI: en Anthropic el "system" va en un parámetro aparte,

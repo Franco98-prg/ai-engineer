@@ -19,6 +19,7 @@ Cliente de LLM **asíncrono**, **intercambiable** (OpenAI / Anthropic) y **robus
 │   ├── openai_client.py     # OpenAIClient (AsyncOpenAI)
 │   ├── anthropic_client.py  # AnthropicClient (AsyncAnthropic)
 │   └── mock_client.py       # MockClient: para probar sin API key ni costo
+├── test_anthropic_mock.py   # Valida la llamada a Anthropic contra el SDK (mock HTTP)
 ├── requirements.txt
 ├── .env.example
 └── .gitignore
@@ -87,6 +88,30 @@ Con una API key inválida o sin conexión, el programa **no se rompe**:
 > ¿Qué es la entropía?
 [ERROR] Error de red: no se pudo conectar con OpenAI.
 ```
+
+## Validación de la llamada a Anthropic (sin API key)
+
+`test_anthropic_mock.py` comprueba la llamada exacta a Anthropic contra el **SDK instalado**. Usa un mock HTTP (`httpx2.MockTransport`): el SDK oficial arma y envía el request de verdad, pero el mock lo intercepta en lugar de que llegue a la API. El test verifica que:
+
+- el SDK acepta el modelo `claude-opus-5-5` y los parámetros `betas` y `fallbacks` (si alguno no existiera, el SDK lanzaría un `TypeError`);
+- el request va a `POST /v1/messages` con el body esperado: `system` aparte, sin `temperature`, con `fallbacks: "default"` y el header `anthropic-beta`;
+- `generate()` y `stream()` parsean bien la respuesta, incluido el stream de eventos SSE;
+- un error 429 (rate limit) se convierte en un error controlado.
+
+```powershell
+python test_anthropic_mock.py
+```
+
+```
+OK generate(): La entropía mide el desorden.
+   body enviado: {"max_tokens":300,"messages":[{"role":"user","content":"¿Qué es la entropía?"}],"model":"claude-opus-5-5","fallbacks":"default","system":"Respondé en español."}
+OK stream():   ['La entropía ', 'mide el desorden.']
+OK rate limit: Límite de tasa o de cuota alcanzado (429). Probá de nuevo más tarde.
+
+La llamada a Anthropic es válida para el SDK instalado.
+```
+
+> El modelo y los parámetros requieren `anthropic>=2.22.0`, que es la versión mínima fijada en `requirements.txt`. Con una versión anterior del SDK, `fallbacks` no existe.
 
 ## Uso desde código
 
