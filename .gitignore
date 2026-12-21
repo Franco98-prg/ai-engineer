@@ -1,4 +1,9 @@
+# Secretos y entornos
 .env
 .venv/
 __pycache__/
 *.pyc
+
+# Código de las clases (no forma parte de las entregas)
+Clase_*/
+.claude/

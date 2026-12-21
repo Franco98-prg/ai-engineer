@@ -1,0 +1,8 @@
+# Versiones mínimas probadas (with_structured_output(method="json_schema") en ChatAnthropic
+# y el modelo claude-opus-5-5 requieren versiones recientes).
+langchain-core>=1.9.5
+langchain-openai>=1.8.11
+langchain-anthropic>=1.9.1
+anthropic>=2.22.0
+pydantic>=2.14
+python-dotenv>=1.2
